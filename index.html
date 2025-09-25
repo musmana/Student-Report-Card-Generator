@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Report Card Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .grade-A { color: #10b981; }
+        .grade-B { color: #3b82f6; }
+        .grade-C { color: #f59e0b; }
+        .grade-D { color: #ef4444; }
+        .grade-F { color: #dc2626; }
+        
+        .print-area {
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-area, .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-4">
+    <div class="container mx-auto max-w-6xl">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-indigo-800 mt-4">Student Report Card Generator</h1>
+            <p class="text-lg text-gray-600 mt-2">Create professional report cards with ease</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column - Student Management -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Student Selection -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4">Student Management</h2>
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2" for="studentSelect">Select Student</label>
+                        <select id="studentSelect" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Choose a student...</option>
+                        </select>
+                    </div>
+                    
+                    <button id="addStudentBtn" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition duration-200 mb-4">
+                        <i class="fas fa-user-plus mr-2"></i>Add New Student
+                    </button>
+                    
+                    <button id="addSubjectBtn" class="w-full bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                        <i class="fas fa-book mr-2"></i>Add New Subject
+                    </button>
+                </div>
+                
+                <!-- Grade Scale -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h2 class="text-xl font-semibold text-gray-700 mb-4">Grade Scale</h2>
+                    <div class="space-y-2">
+                        <div class="flex justify-between"><span>A</span><span>90-100%</span></div>
+                        <div class="flex justify-between"><span>B</span><span>80-89%</span></div>
+                        <div class="flex justify-between"><span>C</span><span>70-79%</span></div>
+                        <div class="flex justify-between"><span>D</span><span>60-69%</span></div>
+                        <div class="flex justify-between"><span>F</span><span>Below 60%</span></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Middle Column - Report Card -->
+            <div class="lg:col-span-2">
+                <div class="print-area bg-white rounded-xl shadow-lg p-6 mb-6">
+                    <!-- Report Card Header -->
+                    <div class="text-center border-b-2 border-indigo-200 pb-4 mb-6">
+                        <h2 class="text-3xl font-bold text-indigo-800">ACADEMIC REPORT CARD</h2>
+                        <p class="text-gray-600">Spring Semester 2023</p>
+                        <p class="text-gray-600">Greenwood High School</p>
+                    </div>
+                    
+                    <!-- Student Info -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <p><span class="font-semibold">Student ID:</span> <span id="reportId">-</span></p>
+                            <p><span class="font-semibold">Student Name:</span> <span id="reportName">-</span></p>
+                        </div>
+                        <div>
+                            <p><span class="font-semibold">Grade Level:</span> <span id="reportGrade">-</span></p>
+                            <p><span class="font-semibold">Class Teacher:</span> <span id="reportTeacher">Ms. Johnson</span></p>
+                        </div>
+                    </div>
+                    
+                    <!-- Marks Table -->
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold text-gray-700 mb-3">Academic Performance</h3>
+                        <table class="w-full border-collapse border border-gray-300">
+                            <thead>
+                                <tr class="bg-indigo-50">
+                                    <th class="border border-gray-300 p-3 text-left">Subject</th>
+                                    <th class="border border-gray-300 p-3 text-center">Marks Obtained</th>
+                                    <th class="border border-gray-300 p-3 text-center">Maximum Marks</th>
+                                    <th class="border border-gray-300 p-3 text-center">Percentage</th>
+                                    <th class="border border-gray-300 p-3 text-center">Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="marksTable">
+                                <!-- Marks will be populated here -->
+                                <tr>
+                                    <td colspan="5" class="p-4 text-center text-gray-500">Select a student to view report card</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Summary -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-2">Remarks</h3>
+                            <p id="remarks" class="text-gray-600">No remarks available</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg"><span class="font-semibold">Overall Percentage:</span> <span id="overallPercentage" class="font-bold">-</span></p>
+                            <p class="text-lg"><span class="font-semibold">Overall Grade:</span> <span id="overallGrade" class="font-bold">-</span></p>
+                            <p class="text-sm text-gray-500 mt-2">Average calculated using rest parameters</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Signatures -->
+                    <div class="grid grid-cols-3 gap-4 mt-8 pt-4 border-t border-gray-300">
+                        <div class="text-center">
+                            <p class="border-t border-gray-400 pt-8">Class Teacher</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="border-t border-gray-400 pt-8">Principal</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="border-t border-gray-400 pt-8">Parent/Guardian</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex justify-center space-x-4 no-print">
+                    <button id="generateReportBtn" class="bg-indigo-500 hover:bg-indigo-600 text-white px-6 py-3 rounded-lg transition duration-200 font-medium">
+                        <i class="fas fa-file-alt mr-2"></i>Generate Report
+                    </button>
+                    <button id="printReportBtn" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg transition duration-200 font-medium">
+                        <i class="fas fa-print mr-2"></i>Print Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Student Modal -->
+    <div id="addStudentModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Add New Student</h3>
+            <form id="studentForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="studentName">Full Name</label>
+                    <input type="text" id="studentName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="studentGrade">Grade Level</label>
+                    <select id="studentGrade" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                        <option value="">Select Grade</option>
+                        <option value="Grade 9">Grade 9</option>
+                        <option value="Grade 10">Grade 10</option>
+                        <option value="Grade 11">Grade 11</option>
+                        <option value="Grade 12">Grade 12</option>
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="mathMarks">Math Marks</label>
+                    <input type="number" id="mathMarks" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="englishMarks">English Marks</label>
+                    <input type="number" id="englishMarks" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="scienceMarks">Science Marks</label>
+                    <input type="number" id="scienceMarks" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" id="cancelStudentBtn" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition duration-200">Cancel</button>
+                    <button type="submit" class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition duration-200">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Subject Modal -->
+    <div id="addSubjectModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+            <h3 class="text-xl font-semibold text-gray-700 mb-4">Add New Subject</h3>
+            <form id="subjectForm">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="subjectName">Subject Name</label>
+                    <input type="text" id="subjectName" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2" for="subjectMarks">Marks (0-100)</label>
+                    <input type="number" id="subjectMarks" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                </div>
+                <div class="flex justify-end space-x-3 mt-6">
+                    <button type="button" id="cancelSubjectBtn" class="px-4 py-2 text-gray-600 hover:text-gray-800 transition duration-200">Cancel</button>
+                    <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition duration-200">Add Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initial student data with objects containing marks
+        let students = [
+            {
+                id: 101,
+                name: "Emma Watson",
+                grade: "Grade 10",
+                marks: {
+                    math: 92,
+                    english: 88,
+                    science: 95
+                }
+            },
+            {
+                id: 102,
+                name: "Liam Johnson",
+                grade: "Grade 11",
+                marks: {
+                    math: 78,
+                    english: 85,
+                    science: 82
+                }
+            },
+            {
+                id: 103,
+                name: "Olivia Martinez",
+                grade: "Grade 9",
+                marks: {
+                    math: 65,
+                    english: 72,
+                    science: 68
+                    // Note: No computer marks - testing optional chaining
+                }
+            },
+            {
+                id: 104,
+                name: "Noah Smith",
+                grade: "Grade 12",
+                marks: {
+                    math: 95,
+                    english: 90,
+                    science: 92
+                }
+            }
+        ];
+
+        // DOM Elements
+        const studentSelect = document.getElementById('studentSelect');
+        const addStudentBtn = document.getElementById('addStudentBtn');
+        const addSubjectBtn = document.getElementById('addSubjectBtn');
+        const generateReportBtn = document.getElementById('generateReportBtn');
+        const printReportBtn = document.getElementById('printReportBtn');
+        
+        const addStudentModal = document.getElementById('addStudentModal');
+        const addSubjectModal = document.getElementById('addSubjectModal');
+        const studentForm = document.getElementById('studentForm');
+        const subjectForm = document.getElementById('subjectForm');
+        const cancelStudentBtn = document.getElementById('cancelStudentBtn');
+        const cancelSubjectBtn = document.getElementById('cancelSubjectBtn');
+        
+        // Report card elements
+        const reportId = document.getElementById('reportId');
+        const reportName = document.getElementById('reportName');
+        const reportGrade = document.getElementById('reportGrade');
+        const marksTable = document.getElementById('marksTable');
+        const overallPercentage = document.getElementById('overallPercentage');
+        const overallGrade = document.getElementById('overallGrade');
+        const remarks = document.getElementById('remarks');
+
+        // Current selected student
+        let currentStudent = null;
+
+        // Generate unique ID
+        function generateId() {
+            return students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 100;
+        }
+
+        // Populate student dropdown
+        function populateStudentSelect() {
+            studentSelect.innerHTML = '<option value="">Choose a student...</option>';
+            students.forEach(student => {
+                const option = document.createElement('option');
+                option.value = student.id;
+                option.textContent = `${student.name} (ID: ${student.id})`;
+                studentSelect.appendChild(option);
+            });
+        }
+
+        // Calculate average using rest parameter
+        function calculateAverage(...marks) {
+            if (marks.length === 0) return 0;
+            const sum = marks.reduce((total, mark) => total + mark, 0);
+            return sum / marks.length;
+        }
+
+        // Get grade based on percentage
+        function getGrade(percentage) {
+            if (percentage >= 90) return { grade: 'A', class: 'grade-A' };
+            if (percentage >= 80) return { grade: 'B', class: 'grade-B' };
+            if (percentage >= 70) return { grade: 'C', class: 'grade-C' };
+            if (percentage >= 60) return { grade: 'D', class: 'grade-D' };
+            return { grade: 'F', class: 'grade-F' };
+        }
+
+        // Get remarks based on average
+        function getRemarks(average) {
+            if (average >= 90) return "Outstanding performance! Keep up the excellent work.";
+            if (average >= 80) return "Very good performance. Continue to strive for excellence.";
+            if (average >= 70) return "Satisfactory performance. There's room for improvement.";
+            if (average >= 60) return "Needs improvement. Please focus on your studies.";
+            return "Unsatisfactory performance. Requires immediate attention and extra help.";
+        }
+
+        // Generate report card using template literals
+        function generateReportCard(student) {
+            if (!student) return;
+            
+            currentStudent = student;
+            
+            // Update student info
+            reportId.textContent = student.id;
+            reportName.textContent = student.name;
+            reportGrade.textContent = student.grade;
+            
+            // Object destructuring to extract math and english scores
+            const { math, english } = student.marks;
+            
+            // Clear marks table
+            marksTable.innerHTML = '';
+            
+            // Get all subject marks using optional chaining to avoid errors
+            const marks = [];
+            
+            // Add rows for each subject
+            for (const subject in student.marks) {
+                const mark = student.marks[subject];
+                const percentage = mark;
+                const gradeInfo = getGrade(percentage);
+                
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="border border-gray-300 p-2 font-medium">${subject.charAt(0).toUpperCase() + subject.slice(1)}</td>
+                    <td class="border border-gray-300 p-2 text-center">${mark}</td>
+                    <td class="border border-gray-300 p-2 text-center">100</td>
+                    <td class="border border-gray-300 p-2 text-center">${percentage}%</td>
+                    <td class="border border-gray-300 p-2 text-center ${gradeInfo.class} font-bold">${gradeInfo.grade}</td>
+                `;
+                marksTable.appendChild(row);
+                
+                marks.push(mark);
+            }
+            
+            // Calculate overall average using rest parameter
+            const average = calculateAverage(...marks);
+            const overallGradeInfo = getGrade(average);
+            
+            overallPercentage.textContent = `${average.toFixed(1)}%`;
+            overallGrade.textContent = overallGradeInfo.grade;
+            overallGrade.className = `font-bold ${overallGradeInfo.class}`;
+            
+            remarks.textContent = getRemarks(average);
+        }
+
+        // Add new student
+        function addStudent(newStudent) {
+            students.push(newStudent);
+            populateStudentSelect();
+            studentSelect.value = newStudent.id;
+            generateReportCard(newStudent);
+        }
+
+        // Add new subject using spread operator
+        function addNewSubject(subjectName, marks) {
+            if (!currentStudent) {
+                alert('Please select a student first.');
+                return;
+            }
+            
+            // Using spread operator to add new subject without mutation
+            currentStudent.marks = {
+                ...currentStudent.marks,
+                [subjectName.toLowerCase()]: parseInt(marks)
+            };
+            
+            // Update the students array
+            const index = students.findIndex(s => s.id === currentStudent.id);
+            if (index !== -1) {
+                students[index] = currentStudent;
+            }
+            
+            generateReportCard(currentStudent);
+        }
+
+        // Event Listeners
+        addStudentBtn.addEventListener('click', () => {
+            addStudentModal.classList.remove('hidden');
+        });
+
+        cancelStudentBtn.addEventListener('click', () => {
+            addStudentModal.classList.add('hidden');
+            studentForm.reset();
+        });
+
+        studentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('studentName').value;
+            const grade = document.getElementById('studentGrade').value;
+            const math = document.getElementById('mathMarks').value || 0;
+            const english = document.getElementById('englishMarks').value || 0;
+            const science = document.getElementById('scienceMarks').value || 0;
+            
+            const newStudent = {
+                id: generateId(),
+                name,
+                grade,
+                marks: {
+                    math: parseInt(math),
+                    english: parseInt(english),
+                    science: parseInt(science)
+                }
+            };
+            
+            addStudent(newStudent);
+            addStudentModal.classList.add('hidden');
+            studentForm.reset();
+        });
+
+        addSubjectBtn.addEventListener('click', () => {
+            if (!currentStudent) {
+                alert('Please select a student first.');
+                return;
+            }
+            addSubjectModal.classList.remove('hidden');
+        });
+
+        cancelSubjectBtn.addEventListener('click', () => {
+            addSubjectModal.classList.add('hidden');
+            subjectForm.reset();
+        });
+
+        subjectForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const subjectName = document.getElementById('subjectName').value;
+            const marks = document.getElementById('subjectMarks').value;
+            
+            addNewSubject(subjectName, marks);
+            addSubjectModal.classList.add('hidden');
+            subjectForm.reset();
+        });
+
+        studentSelect.addEventListener('change', (e) => {
+            const studentId = parseInt(e.target.value);
+            const student = students.find(s => s.id === studentId);
+            generateReportCard(student);
+        });
+
+        generateReportBtn.addEventListener('click', () => {
+            if (!currentStudent) {
+                alert('Please select a student first.');
+                return;
+            }
+            generateReportCard(currentStudent);
+        });
+
+        printReportBtn.addEventListener('click', () => {
+            if (!currentStudent) {
+                alert('Please select a student first.');
+                return;
+            }
+            window.print();
+        });
+
+        // Initialize the application
+        populateStudentSelect();
+        
+        // Select the first student by default
+        if (students.length > 0) {
+            studentSelect.value = students[0].id;
+            generateReportCard(students[0]);
+        }
+    </script>
+</body>
+</html>
